@@ -11,11 +11,10 @@ services:
     plan: free
     region: oregon
     branch: main
-    buildCommand: npm ci && npm run build
+    # --include=dev: NODE_ENV=production (if set) would otherwise skip vite/nitro
+    buildCommand: npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=4096 npm run build
     startCommand: npm start
     healthCheckPath: /
     autoDeploy: true
-    envVars:
-      - key: NODE_ENV
-        value: production
-      # Render injects PORT automatically; Nitro binds to process.env.PORT
+    # Do not set NODE_ENV=production here — it applies at build time and breaks npm ci.
+    # Render injects PORT automatically; Nitro binds to process.env.PORT
